@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Chrono World</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="menu">
+    <h1>CHRONO WORLD</h1>
+    <p>Era-Free Open World</p>
+    <input id="name" maxlength="16" placeholder="Explorer name" value="Explorer">
+    <button id="join">ENTER WORLD</button>
+  </div>
+  <canvas id="game"></canvas>
+  <div id="hud" hidden>
+    <div id="status">Connecting...</div>
+    <div id="players"></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
