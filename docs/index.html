@@ -3,22 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Chrono World</title>
+  <title>Chrono World 3D</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="menu">
-    <h1>CHRONO WORLD</h1>
-    <p>Era-Free Open World</p>
-    <input id="name" maxlength="16" placeholder="Explorer name" value="Explorer">
-    <button id="join" type="button" onclick="window.startChronoWorld && window.startChronoWorld()">ENTER WORLD</button>
-    <p id="play-message" role="status" aria-live="polite"></p>
+  <canvas id="game" aria-label="3D Chrono World game"></canvas>
+  <div id="menu" class="panel">
+    <h1>CHRONO WORLD</h1><p>Explore a living 3D world. Choose your path.</p>
+    <input id="name" maxlength="16" placeholder="Explorer name" value="Explorer" aria-label="Explorer name">
+    <label for="class-choice">Choose a role</label>
+    <select id="class-choice"><option value="ranger">Ranger — quick dash</option><option value="guardian">Guardian — protective shield</option><option value="chronomancer">Chronomancer — time burst</option><option value="builder">Builder — place a beacon</option></select>
+    <button id="join" type="button">ENTER WORLD</button><p id="message" role="status" aria-live="polite"></p>
   </div>
-  <canvas id="game" aria-label="Chrono World game"></canvas>
-  <div id="hud" hidden>
-    <div id="status">Open world • WASD or arrow keys to move</div>
-    <div id="players">1 explorer</div>
-  </div>
+  <div id="hud" hidden><div id="status">WASD move · Shift sprint · F use ability</div><div id="class-status"></div><button id="ability" type="button">Use ability (F)</button><div id="hint">Explore the valley</div></div>
   <script src="game.js"></script>
 </body>
 </html>

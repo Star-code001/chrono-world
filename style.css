@@ -1,14 +1,20 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #87ae66; }
-#game { width: 100%; height: 100%; display: block; touch-action: none; }
-#menu { position: fixed; z-index: 10; inset: 0; display: grid; place-content: center; text-align: center; color: white; background: linear-gradient(rgba(35,72,94,.72), rgba(8,14,20,.92)); padding: 20px; }
-#menu.hidden { display: none; }
-h1 { margin: 0; font-size: clamp(42px, 9vw, 88px); letter-spacing: .09em; text-shadow: 0 4px 24px #000; }
-#menu p { margin: 8px 0 24px; letter-spacing: .35em; }
-input, button { width: min(320px, 80vw); height: 52px; border: 1px solid rgba(255,255,255,.45); border-radius: 8px; font-size: 18px; }
-input { display: block; margin: 0 0 12px; padding: 0 16px; color: white; background: rgba(0,0,0,.35); }
-button { cursor: pointer; color: #111; background: #f4c45c; font-weight: 800; }
-#play-message { max-width: 340px; min-height: 1.2em; margin: 10px auto 0 !important; color: #ffe1a6; font-size: 14px; letter-spacing: normal !important; }
-#hud { position: fixed; z-index: 5; inset: 0; pointer-events: none; color: white; text-shadow: 0 2px 4px #000; }
-#status { position: absolute; left: 16px; bottom: 16px; }
-#players { position: absolute; right: 16px; top: 16px; text-align: right; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #9dc8df; color: #fff; font-family: system-ui, sans-serif; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.panel { position: fixed; z-index: 3; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 22px; text-align: center; background: linear-gradient(180deg, rgba(18,39,48,.48), rgba(8,16,24,.88)); }
+.panel.hidden { display: none; }
+h1 { margin: 0; font-size: clamp(40px, 8vw, 78px); letter-spacing: .08em; text-shadow: 0 4px 18px #17232a; }
+.panel p { margin: 0 0 10px; }
+input, select, button { width: min(340px, 86vw); min-height: 48px; padding: 10px 14px; border: 1px solid rgba(255,255,255,.55); border-radius: 9px; font: inherit; font-size: 16px; }
+input, select { color: #fff; background: #243b45; }
+label { font-weight: 700; }
+button { color: #17212a; background: #f2c65d; border: 0; font-weight: 800; cursor: pointer; }
+#message { min-height: 1.4em; max-width: 360px; color: #ffe3a2; }
+#hud { position: fixed; z-index: 2; inset: 0; pointer-events: none; text-shadow: 0 2px 4px #000; }
+#status, #class-status, #hint { position: absolute; padding: 9px 12px; border-radius: 8px; background: rgba(15,26,30,.55); }
+#status { left: 12px; bottom: 12px; }
+#class-status { right: 12px; top: 12px; }
+#hint { left: 50%; top: 14px; transform: translateX(-50%); }
+#ability { pointer-events: auto; position: absolute; right: 16px; bottom: 16px; width: auto; min-width: 150px; }
+#hud[hidden] { display: none; }
+@media (max-width: 600px) { #status { max-width: 58%; font-size: 12px; } #ability { min-width: 130px; } }
