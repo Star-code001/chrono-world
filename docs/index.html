@@ -16,6 +16,24 @@
     <button id="join" type="button">ENTER WORLD</button><p id="message" role="status" aria-live="polite"></p>
   </div>
   <div id="hud" hidden><div id="status">WASD move · Shift sprint · F use ability</div><div id="class-status"></div><button id="ability" type="button">Use ability (F)</button><div id="hint">Explore the valley</div></div>
+
+  <button id="chat-toggle" type="button" aria-controls="chat-panel" aria-expanded="false">Open chat</button>
+  <aside id="chat-panel" aria-label="World chat" hidden>
+    <header class="chat-header"><strong>World chat</strong><button id="chat-close" type="button" aria-label="Close chat">×</button></header>
+    <p class="chat-notice">Public chat: messages are visible to everyone connected and are not saved.</p>
+    <form id="chat-connect-form">
+      <label for="chat-server-url">Chat server address</label>
+      <input id="chat-server-url" type="url" placeholder="wss://your-chat-server.example" autocomplete="url" required>
+      <button type="submit">Connect</button>
+    </form>
+    <p id="chat-status" role="status" aria-live="polite">Enter the address of the separately hosted chat server.</p>
+    <ol id="chat-messages" aria-label="Chat messages" aria-live="polite"></ol>
+    <form id="chat-send-form">
+      <input id="chat-text" maxlength="240" placeholder="Write a message…" aria-label="Chat message" disabled>
+      <button id="chat-send" type="submit" disabled>Send</button>
+    </form>
+  </aside>
   <script src="game.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>
