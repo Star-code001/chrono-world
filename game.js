@@ -1,133 +1,135 @@
 const canvas = document.querySelector('#game');
-if (!window.THREE) throw new Error('Three.js did not load');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const ctx = canvas.getContext('2d');
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x86b6cf);
-scene.fog = new THREE.Fog(0x86b6cf, 90, 280);
-const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .1, 500);
+const world = { width: 2400, height: 2400 };
+const player = { x: 1200, y: 1200, r: 18, speed: 210, name: 'Explorer' };
+const keys = Object.create(null);
+let last = 0;
+let running = false;
 
-scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x4b6a3b, 2));
-const sun = new THREE.DirectionalLight(0xfff1bd, 3);
-sun.position.set(-40, 70, 25);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = sun.shadow.camera.bottom = -100;
-sun.shadow.camera.right = sun.shadow.camera.top = 100;
-scene.add(sun);
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(500, 500, 64, 64),
-  new THREE.MeshStandardMaterial({ color: 0x5d8b46, roughness: .95 })
-);
-const pos = ground.geometry.attributes.position;
-for (let i = 0; i < pos.count; i++) {
-  const x = pos.getX(i), y = pos.getY(i);
-  pos.setZ(i, Math.sin(x * .035) * 1.5 + Math.cos(y * .028) * 1.2);
-}
-ground.geometry.computeVertexNormals();
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 500), new THREE.MeshStandardMaterial({ color: 0x777268, roughness: 1 }));
-road.rotation.x = -Math.PI / 2; road.position.y = .12; road.receiveShadow = true; scene.add(road);
-
-function box(w,h,d,color,x,y,z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color, roughness:.8}));
-  m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; scene.add(m); return m;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(innerWidth * dpr);
+  canvas.height = Math.floor(innerHeight * dpr);
+  canvas.style.width = innerWidth + 'px';
+  canvas.style.height = innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-for (let i=-180;i<180;i+=18) {
-  const side = i % 36 === 0 ? -1 : 1;
-  box(10, 5 + Math.random()*3, 8, 0xb0a58d, side*(35+Math.random()*20), 2.5, i);
-  box(.6, 7, .6, 0x5c4029, side*(18+Math.random()*8), 3.5, i);
+const trees = [];
+const rocks = [];
+let seed = 918273;
+function random() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+for (let i = 0; i < 420; i++) {
+  trees.push({ x: random() * world.width, y: random() * world.height, s: 12 + random() * 20 });
+}
+for (let i = 0; i < 130; i++) {
+  rocks.push({ x: random() * world.width, y: random() * world.height, s: 8 + random() * 18 });
 }
 
-const trunkMat = new THREE.MeshStandardMaterial({color:0x66472d, roughness:1});
-const leafMat = new THREE.MeshStandardMaterial({color:0x315d32, roughness:1});
-for (let i=0;i<140;i++) {
-  const x=(Math.random()-.5)*420, z=(Math.random()-.5)*420;
-  if (Math.abs(x)<22) continue;
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.5,3,7),trunkMat);
-  trunk.position.set(x,1.5,z); trunk.castShadow=true; scene.add(trunk);
-  const crown=new THREE.Mesh(new THREE.ConeGeometry(2.2,5,8),leafMat);
-  crown.position.set(x,5,z); crown.castShadow=true; scene.add(crown);
-}
+function drawWorld() {
+  const vw = innerWidth, vh = innerHeight;
+  const camX = player.x - vw / 2;
+  const camY = player.y - vh / 2;
 
-function makePlayer(name, color) {
-  const group=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1.2,5,8),new THREE.MeshStandardMaterial({color}));
-  body.position.y=1.4; body.castShadow=true; group.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.4,12,8),new THREE.MeshStandardMaterial({color:0xd6b18a}));
-  head.position.y=2.55; head.castShadow=true; group.add(head);
-  scene.add(group); return group;
-}
+  ctx.fillStyle = '#87ae66';
+  ctx.fillRect(0, 0, vw, vh);
 
-const localId = crypto.randomUUID();
-const playerName = document.querySelector('#name').value.trim().slice(0,16) || 'Explorer';
-const players = new Map([[localId, makePlayer('You',0x55aaff)]]);
-const self = players.get(localId);
-self.position.set(0,0,10);
+  ctx.save();
+  ctx.translate(-camX, -camY);
 
-const keys={};
-addEventListener('keydown',e=>keys[e.code]=true);
-addEventListener('keyup',e=>keys[e.code]=false);
-let yaw=0, pitch=.25, drag=false;
-addEventListener('pointerdown',()=>drag=true);
-addEventListener('pointerup',()=>drag=false);
-addEventListener('pointermove',e=>{ if(drag){ yaw-=e.movementX*.004; pitch=Math.max(-.15,Math.min(.65,pitch-e.movementY*.002)); }});
-
-const channel = 'BroadcastChannel' in window ? new BroadcastChannel('chrono-world') : null;
-if (channel) {
-  channel.postMessage({type:'join',id:localId,name:playerName});
-  channel.onmessage=e=>{
-    const d=e.data;
-    if(d.id===localId)return;
-    if(d.type==='join'||d.type==='move'){
-      if(!players.has(d.id)){ players.set(d.id,makePlayer(d.name||'Explorer',0xff6655)); }
-      const p=players.get(d.id);
-      if(d.x!==undefined)p.position.set(d.x,d.y,d.z);
+  ctx.fillStyle = '#6f8f55';
+  for (let x = 0; x < world.width; x += 80) {
+    for (let y = 0; y < world.height; y += 80) {
+      if ((x / 80 + y / 80) % 2 === 0) ctx.fillRect(x, y, 80, 80);
     }
-    if(d.type==='leave') { const p=players.get(d.id); if(p){scene.remove(p);players.delete(d.id);} }
-  };
+  }
+
+  ctx.fillStyle = '#9b9278';
+  ctx.fillRect(world.width / 2 - 75, 0, 150, world.height);
+  ctx.fillStyle = '#bbb28f';
+  ctx.fillRect(world.width / 2 - 62, 0, 124, world.height);
+  ctx.strokeStyle = 'rgba(255,255,255,.55)';
+  ctx.setLineDash([20, 28]);
+  ctx.beginPath(); ctx.moveTo(world.width / 2, 0); ctx.lineTo(world.width / 2, world.height); ctx.stroke();
+  ctx.setLineDash([]);
+
+  for (const r of rocks) {
+    ctx.fillStyle = '#77786f';
+    ctx.beginPath(); ctx.ellipse(r.x, r.y, r.s, r.s * .7, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  for (const t of trees) {
+    ctx.fillStyle = '#5a3d25'; ctx.fillRect(t.x - 4, t.y - 2, 8, t.s);
+    ctx.fillStyle = '#315e33';
+    ctx.beginPath(); ctx.arc(t.x, t.y - t.s * .35, t.s, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = '#55aaff';
+  ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#e9f5ff'; ctx.lineWidth = 3; ctx.stroke();
+
+  ctx.fillStyle = '#d3b58d';
+  ctx.beginPath(); ctx.arc(player.x, player.y - 25, 11, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.font = 'bold 16px system-ui';
+  ctx.strokeStyle = 'black'; ctx.lineWidth = 3;
+  ctx.strokeText(player.name, player.x, player.y - 43);
+  ctx.fillText(player.name, player.x, player.y - 43);
+
+  ctx.restore();
 }
 
-let lastBroadcast=0;
-function animate(t) {
-  requestAnimationFrame(animate);
-  const dt=.016;
-  const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);
-  const right=(keys.KeyD?1:0)-(keys.KeyA?1:0);
-  if(forward||right){
-    const speed=(keys.ShiftLeft?13:7)*dt;
-    const angle=Math.atan2(right,forward)+yaw;
-    self.position.x+=Math.sin(angle)*speed;
-    self.position.z+=-Math.cos(angle)*speed;
-  }
-  const target=self.position.clone();
-  const offset=new THREE.Vector3(Math.sin(yaw)*12,pitch*12+7,Math.cos(yaw)*12);
-  camera.position.lerp(target.clone().add(offset),.08);
-  camera.lookAt(target.x,target.y+1.5,target.z);
-
-  if(channel && t-lastBroadcast>50){
-    channel.postMessage({type:'move',id:localId,name:playerName,x:self.position.x,y:self.position.y,z:self.position.z}); lastBroadcast=t;
-  }
-  document.querySelector('#players').textContent=[...players.values()].length+' explorers';
-  renderer.render(scene,camera);
+function update(dt) {
+  let dx = 0, dy = 0;
+  if (keys.KeyA || keys.ArrowLeft) dx--;
+  if (keys.KeyD || keys.ArrowRight) dx++;
+  if (keys.KeyW || keys.ArrowUp) dy--;
+  if (keys.KeyS || keys.ArrowDown) dy++;
+  if (dx && dy) { dx *= Math.SQRT1_2; dy *= Math.SQRT1_2; }
+  const sprint = keys.ShiftLeft || keys.ShiftRight;
+  player.x = Math.max(player.r, Math.min(world.width - player.r, player.x + dx * player.speed * (sprint ? 1.7 : 1) * dt));
+  player.y = Math.max(player.r, Math.min(world.height - player.r, player.y + dy * player.speed * (sprint ? 1.7 : 1) * dt));
 }
 
-document.querySelector('#join').addEventListener('click',()=>{
-  document.querySelector('#menu').classList.add('hidden');
-  document.querySelector('#hud').hidden=false;
-  document.querySelector('#status').textContent=channel ? 'Open world • WASD to move • Drag to look' : 'Solo mode • WASD to move • Drag to look';
-  canvas.requestPointerLock?.();
+function loop(time) {
+  const dt = Math.min((time - last) / 1000, .05); last = time;
+  if (running) update(dt);
+  drawWorld();
+  requestAnimationFrame(loop);
+}
+
+addEventListener('keydown', e => { keys[e.code] = true; if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('resize', resize);
+
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') {
+    const rect = canvas.getBoundingRect();
+    if (e.clientX > rect.left + innerWidth * .75) keys.KeyD = true;
+    else if (e.clientX < rect.left + innerWidth * .25) keys.KeyA = true;
+    if (e.clientY > rect.top + innerHeight * .75) keys.KeyS = true;
+    else if (e.clientY < rect.top + innerHeight * .25) keys.KeyW = true;
+  }
 });
-addEventListener('beforeunload',()=>channel?.postMessage({type:'leave',id:localId}));
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-window.chronoGameReady = true;
-animate(0);
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') {
+    const x = e.clientX, y = e.clientY;
+    keys.KeyD = x > innerWidth * .75;
+    keys.KeyA = x < innerWidth * .25;
+    keys.KeyS = y > innerHeight * .75;
+    keys.KeyW = y < innerHeight * .25;
+  }
+});
+canvas.addEventListener('pointerup', () => { keys.KeyD = keys.KeyA = keys.KeyS = keys.KeyW = false; });
+
+const join = document.querySelector('#join');
+join.addEventListener('click', () => {
+  player.name = (document.querySelector('#name').value.trim() || 'Explorer').slice(0, 16);
+  running = true;
+  document.querySelector('#menu').classList.add('hidden');
+  document.querySelector('#hud').hidden = false;
+});
+
+resize();
+requestAnimationFrame(loop);
