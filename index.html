@@ -29,6 +29,35 @@
     <div id="hint">Explore the valley</div>
   </div>
 
+  <div id="resource-controls" aria-label="Gathering and inventory" hidden>
+    <button id="inventory-toggle" type="button" aria-expanded="false">Inventory</button>
+    <button id="shop-toggle" type="button" aria-expanded="false">Local shop</button>
+  </div>
+  <aside id="inventory-panel" class="game-panel" aria-label="Inventory" hidden>
+    <header><strong>Inventory</strong><button class="panel-close" type="button" data-close="inventory-panel" aria-label="Close inventory">×</button></header>
+    <p id="inventory-coins">Coins: 0</p>
+    <ul id="inventory-list"></ul>
+  </aside>
+  <aside id="shop-panel" class="game-panel" aria-label="Local shop" hidden>
+    <header><strong>Local shop</strong><button class="panel-close" type="button" data-close="shop-panel" aria-label="Close shop">×</button></header>
+    <p>Sell gathered materials for coins. Items and coins save on this device.</p>
+    <div id="shop-list"></div>
+    <button id="sell-all" type="button">Sell all materials</button>
+    <h3>Tools</h3>
+    <div id="tool-shop"></div>
+    <p id="shop-message" role="status" aria-live="polite"></p>
+  </aside>
+  <section id="gather-panel" class="game-panel gather-panel" aria-label="Gather nearby materials" hidden>
+    <header><strong>Nearby resources</strong></header>
+    <p>Hit trees, mine rocks, and gather bushes to collect materials.</p>
+    <div class="gather-actions">
+      <button type="button" data-gather="tree">Hit tree <small id="tree-progress">0/3 hits</small></button>
+      <button type="button" data-gather="rock">Mine rock <small id="rock-progress">0/4 hits</small></button>
+      <button type="button" data-gather="bush">Gather bush <small id="bush-progress">0/2 hits</small></button>
+    </div>
+    <p id="gather-message" role="status" aria-live="polite">Materials stay in your local inventory.</p>
+  </section>
+
   <button id="chat-toggle" type="button" aria-controls="chat-panel" aria-expanded="false">Open chat</button>
   <aside id="chat-panel" aria-label="World chat" hidden>
     <header class="chat-header"><strong>World chat</strong><button id="chat-close" type="button" aria-label="Close chat">×</button></header>
@@ -47,5 +76,6 @@
   </aside>
   <script src="game.js"></script>
   <script src="chat.js"></script>
+  <script src="resources.js"></script>
 </body>
 </html>
