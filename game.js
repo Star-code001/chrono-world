@@ -1,4 +1,5 @@
 const canvas = document.querySelector('#game');
+if (!window.THREE) throw new Error('Three.js did not load');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
@@ -23,7 +24,6 @@ const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(500, 500, 64, 64),
   new THREE.MeshStandardMaterial({ color: 0x5d8b46, roughness: .95 })
 );
-for (const p of ground.geometry.attributes.position.array ? [ground.geometry.attributes.position] : []) {}
 const pos = ground.geometry.attributes.position;
 for (let i = 0; i < pos.count; i++) {
   const x = pos.getX(i), y = pos.getY(i);
@@ -69,6 +69,7 @@ function makePlayer(name, color) {
 }
 
 const localId = crypto.randomUUID();
+const playerName = document.querySelector('#name').value.trim().slice(0,16) || 'Explorer';
 const players = new Map([[localId, makePlayer('You',0x55aaff)]]);
 const self = players.get(localId);
 self.position.set(0,0,10);
@@ -76,14 +77,14 @@ self.position.set(0,0,10);
 const keys={};
 addEventListener('keydown',e=>keys[e.code]=true);
 addEventListener('keyup',e=>keys[e.code]=false);
-let yaw=0, pitch=.25, drag=false, lastX=0, lastY=0;
+let yaw=0, pitch=.25, drag=false;
 addEventListener('pointerdown',()=>drag=true);
 addEventListener('pointerup',()=>drag=false);
 addEventListener('pointermove',e=>{ if(drag){ yaw-=e.movementX*.004; pitch=Math.max(-.15,Math.min(.65,pitch-e.movementY*.002)); }});
 
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('chrono-world') : null;
 if (channel) {
-  channel.postMessage({type:'join',id:localId,name:'Explorer'});
+  channel.postMessage({type:'join',id:localId,name:playerName});
   channel.onmessage=e=>{
     const d=e.data;
     if(d.id===localId)return;
@@ -114,18 +115,19 @@ function animate(t) {
   camera.lookAt(target.x,target.y+1.5,target.z);
 
   if(channel && t-lastBroadcast>50){
-    channel.postMessage({type:'move',id:localId,name:'Explorer',x:self.position.x,y:self.position.y,z:self.position.z}); lastBroadcast=t;
+    channel.postMessage({type:'move',id:localId,name:playerName,x:self.position.x,y:self.position.y,z:self.position.z}); lastBroadcast=t;
   }
   document.querySelector('#players').textContent=[...players.values()].length+' explorers';
   renderer.render(scene,camera);
 }
 
-document.querySelector('#join').onclick=()=>{
+document.querySelector('#join').addEventListener('click',()=>{
   document.querySelector('#menu').classList.add('hidden');
   document.querySelector('#hud').hidden=false;
-  document.querySelector('#status').textContent='Open world • WASD to move • Drag to look';
+  document.querySelector('#status').textContent=channel ? 'Open world • WASD to move • Drag to look' : 'Solo mode • WASD to move • Drag to look';
   canvas.requestPointerLock?.();
-};
+});
 addEventListener('beforeunload',()=>channel?.postMessage({type:'leave',id:localId}));
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+window.chronoGameReady = true;
 animate(0);

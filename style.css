@@ -1,10 +1,11 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #86b6cf; }
 #game { width: 100%; height: 100%; display: block; }
-#menu { position: fixed; z-index: 10; inset: 0; display: grid; place-content: center; text-align: center; color: white; background: radial-gradient(circle at 50% 30%, rgba(55,94,120,.45), rgba(8,14,20,.92)); }
+#menu { position: fixed; z-index: 10; inset: 0; display: grid; place-content: center; text-align: center; color: white; background: radial-gradient(circle at 50% 30%, rgba(55,94,120,.45), rgba(8,14,20,.92)); padding: 20px; }
 #menu.hidden { display: none; }
 h1 { margin: 0; font-size: clamp(42px, 9vw, 88px); letter-spacing: .09em; text-shadow: 0 4px 24px #000; }
 #menu p { margin: 8px 0 24px; letter-spacing: .35em; }
+#load-error { max-width: 360px; margin: 16px auto 0 !important; color: #ffe1a6; font-size: 15px; line-height: 1.4; letter-spacing: normal !important; }
 input, button { width: min(320px, 80vw); height: 52px; border: 1px solid rgba(255,255,255,.45); border-radius: 8px; font-size: 18px; }
 input { display: block; margin: 0 0 12px; padding: 0 16px; color: white; background: rgba(0,0,0,.35); }
 button { cursor: pointer; color: #111; background: #f4c45c; font-weight: 800; }

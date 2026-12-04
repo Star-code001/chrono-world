@@ -11,13 +11,34 @@
     <h1>CHRONO WORLD</h1>
     <p>Era-Free Open World</p>
     <input id="name" maxlength="16" placeholder="Explorer name" value="Explorer">
-    <button id="join">ENTER WORLD</button>
+    <button id="join" type="button">ENTER WORLD</button>
+    <p id="load-error" role="alert" hidden></p>
   </div>
   <canvas id="game"></canvas>
   <div id="hud" hidden>
     <div id="status">Connecting...</div>
     <div id="players"></div>
   </div>
+  <script>
+    // Keep the join button informative if a school filter blocks the 3D library or game script.
+    window.chronoGameReady = false;
+    document.querySelector('#join').addEventListener('click', () => {
+      if (!window.chronoGameReady) {
+        const error = document.querySelector('#load-error');
+        error.hidden = false;
+        error.textContent = 'The game did not finish loading. Refresh the page; if this keeps happening, your school network may be blocking the 3D library (cdn.jsdelivr.net).';
+      }
+    });
+    window.addEventListener('error', (event) => {
+      if (!window.chronoGameReady) {
+        const error = document.querySelector('#load-error');
+        if (error) {
+          error.hidden = false;
+          error.textContent = 'The game could not start. Refresh the page. If it still fails, the school network may be blocking a required game file.';
+        }
+      }
+    });
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.min.js"></script>
   <script src="game.js"></script>
 </body>
