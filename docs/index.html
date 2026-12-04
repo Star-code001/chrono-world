@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Chrono World</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="menu">
+    <h1>CHRONO WORLD</h1>
+    <p>Era-Free Open World</p>
+    <input id="name" maxlength="16" placeholder="Explorer name" value="Explorer">
+    <button id="join" type="button">ENTER WORLD</button>
+  </div>
+  <canvas id="game" aria-label="Chrono World game"></canvas>
+  <div id="hud" hidden>
+    <div id="status">Open world • WASD or arrow keys to move</div>
+    <div id="players">1 explorer</div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
