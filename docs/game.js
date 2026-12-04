@@ -7,6 +7,21 @@ const keys = Object.create(null);
 let last = 0;
 let running = false;
 
+// Called directly by the HTML button so joining remains easy to diagnose without DevTools.
+window.startChronoWorld = function () {
+  const menu = document.querySelector('#menu');
+  const hud = document.querySelector('#hud');
+  const message = document.querySelector('#play-message');
+  if (!ctx) {
+    message.textContent = 'This browser could not start the game canvas. Try reloading or ask your school administrator whether browser games are allowed.';
+    return;
+  }
+  player.name = (document.querySelector('#name').value.trim() || 'Explorer').slice(0, 16);
+  running = true;
+  menu.classList.add('hidden');
+  hud.hidden = false;
+};
+
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.floor(innerWidth * dpr);
@@ -25,12 +40,9 @@ for (let i = 0; i < 130; i++) rocks.push({ x: random() * world.width, y: random(
 
 function drawWorld() {
   const vw = innerWidth, vh = innerHeight;
-  const camX = player.x - vw / 2;
-  const camY = player.y - vh / 2;
-  ctx.fillStyle = '#87ae66';
-  ctx.fillRect(0, 0, vw, vh);
-  ctx.save();
-  ctx.translate(-camX, -camY);
+  const camX = player.x - vw / 2, camY = player.y - vh / 2;
+  ctx.fillStyle = '#87ae66'; ctx.fillRect(0, 0, vw, vh);
+  ctx.save(); ctx.translate(-camX, -camY);
   ctx.fillStyle = '#6f8f55';
   for (let x = 0; x < world.width; x += 80) for (let y = 0; y < world.height; y += 80) if ((x / 80 + y / 80) % 2 === 0) ctx.fillRect(x, y, 80, 80);
   ctx.fillStyle = '#9b9278'; ctx.fillRect(world.width / 2 - 75, 0, 150, world.height);
@@ -38,10 +50,7 @@ function drawWorld() {
   ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.setLineDash([20, 28]);
   ctx.beginPath(); ctx.moveTo(world.width / 2, 0); ctx.lineTo(world.width / 2, world.height); ctx.stroke(); ctx.setLineDash([]);
   for (const r of rocks) { ctx.fillStyle = '#77786f'; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.s, r.s * .7, 0, 0, Math.PI * 2); ctx.fill(); }
-  for (const t of trees) {
-    ctx.fillStyle = '#5a3d25'; ctx.fillRect(t.x - 4, t.y - 2, 8, t.s);
-    ctx.fillStyle = '#315e33'; ctx.beginPath(); ctx.arc(t.x, t.y - t.s * .35, t.s, 0, Math.PI * 2); ctx.fill();
-  }
+  for (const t of trees) { ctx.fillStyle = '#5a3d25'; ctx.fillRect(t.x - 4, t.y - 2, 8, t.s); ctx.fillStyle = '#315e33'; ctx.beginPath(); ctx.arc(t.x, t.y - t.s * .35, t.s, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = '#55aaff'; ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#e9f5ff'; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = '#d3b58d'; ctx.beginPath(); ctx.arc(player.x, player.y - 25, 11, 0, Math.PI * 2); ctx.fill();
@@ -49,13 +58,10 @@ function drawWorld() {
   ctx.strokeText(player.name, player.x, player.y - 43); ctx.fillText(player.name, player.x, player.y - 43);
   ctx.restore();
 }
-
 function update(dt) {
   let dx = 0, dy = 0;
-  if (keys.KeyA || keys.ArrowLeft) dx--;
-  if (keys.KeyD || keys.ArrowRight) dx++;
-  if (keys.KeyW || keys.ArrowUp) dy--;
-  if (keys.KeyS || keys.ArrowDown) dy++;
+  if (keys.KeyA || keys.ArrowLeft) dx--; if (keys.KeyD || keys.ArrowRight) dx++;
+  if (keys.KeyW || keys.ArrowUp) dy--; if (keys.KeyS || keys.ArrowDown) dy++;
   if (dx && dy) { dx *= Math.SQRT1_2; dy *= Math.SQRT1_2; }
   const sprint = keys.ShiftLeft || keys.ShiftRight;
   player.x = Math.max(player.r, Math.min(world.width - player.r, player.x + dx * player.speed * (sprint ? 1.7 : 1) * dt));
@@ -67,18 +73,11 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('resize', resize);
 canvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') {
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
     keys.KeyD = x > innerWidth * .75; keys.KeyA = x < innerWidth * .25;
     keys.KeyS = y > innerHeight * .75; keys.KeyW = y < innerHeight * .25;
   }
 });
 canvas.addEventListener('pointerup', () => { keys.KeyD = keys.KeyA = keys.KeyS = keys.KeyW = false; });
 canvas.addEventListener('pointercancel', () => { keys.KeyD = keys.KeyA = keys.KeyS = keys.KeyW = false; });
-document.querySelector('#join').addEventListener('click', () => {
-  player.name = (document.querySelector('#name').value.trim() || 'Explorer').slice(0, 16);
-  running = true;
-  document.querySelector('#menu').classList.add('hidden');
-  document.querySelector('#hud').hidden = false;
-});
 resize(); requestAnimationFrame(loop);
